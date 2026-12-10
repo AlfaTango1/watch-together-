@@ -52,7 +52,7 @@ async function ensureLibs() {
                    'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js']) {
     try { await loadScript(u); if (PeerClass()) return; } catch (e) { /* try next */ }
   }
-  throw new Error('Не удалось загрузить модуль связи. Проверьте интернет.');
+  throw new Error(t('err_lib'));
 }
 async function ensureHls() {
   if (window.Hls) return true;
@@ -89,7 +89,7 @@ function openPeer(id) {
     const P = PeerClass();
     const p = id ? new P(id, peerOptions()) : new P(peerOptions());
     let done = false;
-    const timer = setTimeout(() => { if (!done) { done = true; try { p.destroy(); } catch (e) {} reject(new Error('Сервер связи не отвечает. Проверьте интернет.')); } }, 15000);
+    const timer = setTimeout(() => { if (!done) { done = true; try { p.destroy(); } catch (e) {} reject(new Error(t('err_server_timeout'))); } }, 15000);
     p.on('open', (myId) => {
       if (done) return;
       done = true; clearTimeout(timer);
@@ -115,7 +115,7 @@ function bindPeer(p) {
   });
   p.on('disconnected', () => {
     if (p !== S.peer || p.destroyed) return;
-    setNet('Переподключение…');
+    setNet(t('net_reconnect'));
     setTimeout(() => { try { if (p === S.peer && p.disconnected && !p.destroyed) p.reconnect(); } catch (e) {} }, 2000);
   });
   p.on('open', () => setNet(''));
@@ -124,12 +124,12 @@ function bindPeer(p) {
     if (type === 'peer-unavailable') {
       const m = String(e.message || '').match(/peer\s+(\S+)/i);
       const id = m ? m[1] : null;
-      if (id && id === S.roomId && !S.joined) S.joinError = 'Комната не найдена. Проверьте код.';
+      if (id && id === S.roomId && !S.joined) S.joinError = t('err_room_not_found');
       else if (id) dropPeer(id, true);
       return;
     }
     if (['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(type)) {
-      setNet('Нет связи с сервером…');
+      setNet(t('net_offline'));
       setTimeout(() => { try { if (p === S.peer && p.disconnected && !p.destroyed) p.reconnect(); } catch (x) {} }, 3000);
     }
     console.warn('peer error', type, e);
@@ -153,9 +153,9 @@ function getPeer(id, name) {
   return pe;
 }
 function nameOf(id) {
-  if (id === S.myId) return 'Вы';
+  if (id === S.myId) return t('you');
   const pe = S.peers.get(id);
-  return (pe && pe.name) || 'Гость';
+  return (pe && pe.name) || t('guest');
 }
 function send(c, m) { if (c && c.open) { try { c.send(m); } catch (e) { console.warn(e); } } }
 function broadcast(m) { for (const pe of S.peers.values()) if (!pe.temp) send(pe.conn, m); }
@@ -213,8 +213,8 @@ function dropPeer(id, silent) {
   try { if (pe.call) pe.call.close(); } catch (e) {}
   if (pe.tile) pe.tile.remove();
   if (!silent && pe.greeted && !pe.temp && S.inRoom) {
-    toast(`${pe.name || 'Гость'} вышел(а)`);
-    sysMsg(`${pe.name || 'Гость'} вышел(а) из комнаты`);
+    toast(t('left_toast', { name: pe.name || t('guest') }));
+    sysMsg(t('left_msg', { name: pe.name || t('guest') }));
   }
   if (S.leader === id) S.leader = null;
   if (S.inRoom && pe.greeted && !pe.temp && id === S.roomOwner) maybeElect();
@@ -254,13 +254,13 @@ function onData(id, m, c) {
   if (!pe) return;
   switch (m.t) {
     case 'hello': {
-      pe.name = String(m.name || 'Гость').slice(0, 24);
+      pe.name = String(m.name || t('guest')).slice(0, 24);
       pe.mic = m.mic !== false; pe.cam = m.cam !== false;
       if (!pe.greeted) {
         pe.greeted = true;
         ensureTile(pe);
-        if (S.inRoom && Date.now() - S.joinedAt > 2000) toast(`${pe.name} присоединился(ась)`);
-        sysMsg(`${pe.name} в комнате`);
+        if (S.inRoom && Date.now() - S.joinedAt > 2000) toast(t('joined_toast', { name: pe.name }));
+        sysMsg(t('in_room_msg', { name: pe.name }));
       }
       updateTile(pe);
       if (S.myId === S.roomOwner && S.isHost) send(c, welcomeFor(id));
@@ -282,7 +282,7 @@ function onData(id, m, c) {
       break;
     case 'state': onState(id, m); break;
     case 'status': pe.mic = !!m.mic; pe.cam = !!m.cam; updateTile(pe); break;
-    case 'chat': chatMsg(pe.name || 'Гость', String(m.text || '').slice(0, 300), false); break;
+    case 'chat': chatMsg(pe.name || t('guest'), String(m.text || '').slice(0, 300), false); break;
     case 'bye': dropPeer(id); break;
     default: break;
   }
@@ -360,8 +360,8 @@ async function startLocalMedia() {
   if (md && md.getUserMedia) {
     try { st = await md.getUserMedia({ audio: AUDIO, video: videoConstraints() }); }
     catch (e) {
-      try { st = await md.getUserMedia({ audio: AUDIO }); toast('Камера недоступна — только звук'); }
-      catch (e2) { toast('Нет доступа к камере и микрофону'); }
+      try { st = await md.getUserMedia({ audio: AUDIO }); toast(t('cam_audio_only')); }
+      catch (e2) { toast(t('no_media_access')); }
     }
   }
   if (!st) st = new MediaStream();
@@ -379,13 +379,13 @@ function toggleMic() {
   sendStatus(); updateCallBar();
 }
 function toggleCam() {
-  if (!S.local || S.noCam) return toast('Камера недоступна');
+  if (!S.local || S.noCam) return toast(t('cam_unavailable'));
   S.camOn = !S.camOn;
   S.local.getVideoTracks().forEach((t) => { t.enabled = S.camOn; });
   sendStatus(); updateCallBar();
 }
 async function flipCam() {
-  if (!S.local || S.noCam) return toast('Камера недоступна');
+  if (!S.local || S.noCam) return toast(t('cam_unavailable'));
   const next = S.facing === 'user' ? 'environment' : 'user';
   const old = S.local.getVideoTracks()[0];
   try {
@@ -405,73 +405,88 @@ async function flipCam() {
     }
     renderLocalTile();
   } catch (e) {
-    toast('Не удалось переключить камеру');
+    toast(t('cam_flip_fail'));
   }
 }
 
 /* ---------------- tiles ---------------- */
+const MIC_OFF_SVG = '<svg class="ic"><use href="#i-mic-off"/></svg>';
+function tileHTML(muted) {
+  return `<video autoplay playsinline${muted ? ' muted' : ''}></video><div class="av"><span></span></div>` +
+         `<span class="nm"></span><span class="st">${MIC_OFF_SVG}</span>`;
+}
+function initial(name) { return (String(name || '?').trim()[0] || '?').toUpperCase(); }
 function renderLocalTile() {
-  let t = $('#tile-me');
-  if (!t) {
-    t = document.createElement('div');
-    t.id = 'tile-me'; t.className = 'tile me';
-    t.innerHTML = '<video autoplay playsinline muted></video><span class="nm">Вы</span><span class="st"></span>';
-    $('#tiles').prepend(t);
+  let el = $('#tile-me');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'tile-me'; el.className = 'tile me';
+    el.innerHTML = tileHTML(true);
+    $('#tiles').prepend(el);
   }
-  const v = t.querySelector('video');
+  const v = el.querySelector('video');
   if (v.srcObject !== S.local) v.srcObject = S.local;
   v.muted = true;
   v.play().catch(() => {});
-  t.classList.toggle('back', S.facing !== 'user');
-  t.classList.toggle('nocam', !S.camOn || S.noCam);
-  t.querySelector('.st').textContent = S.micOn ? '' : '🔇';
+  el.querySelector('.nm').textContent = t('you');
+  el.querySelector('.av span').textContent = initial(S.name);
+  el.classList.toggle('back', S.facing !== 'user');
+  el.classList.toggle('nocam', !S.camOn || S.noCam);
+  el.classList.toggle('muted', !S.micOn);
 }
 function ensureTile(pe) {
   if (pe.tile || pe.temp) return;
-  const t = document.createElement('div');
-  t.className = 'tile';
-  t.innerHTML = '<video autoplay playsinline></video><span class="nm"></span><span class="st"></span>';
-  $('#tiles').appendChild(t);
-  pe.tile = t;
+  const el = document.createElement('div');
+  el.className = 'tile';
+  el.innerHTML = tileHTML(false);
+  $('#tiles').appendChild(el);
+  pe.tile = el;
   updateTile(pe);
 }
 function updateTile(pe) {
   if (!pe.tile) return;
-  pe.tile.querySelector('.nm').textContent = pe.name || 'Гость';
-  pe.tile.querySelector('.st').textContent = pe.mic ? '' : '🔇';
+  pe.tile.querySelector('.nm').textContent = pe.name || t('guest');
+  pe.tile.querySelector('.av span').textContent = initial(pe.name);
+  pe.tile.classList.toggle('muted', !pe.mic);
   pe.tile.classList.toggle('nocam', !pe.cam);
 }
 function updatePeople() {
   let n = 1;
   for (const p of S.peers.values()) if (p.greeted && !p.temp) n++;
-  $('#people').textContent = '👥 ' + n;
+  $('#peopleN').textContent = n;
 }
+function setIcon(btn, id) { btn.querySelector('use').setAttribute('href', '#' + id); }
 function updateCallBar() {
   $('#micBtn').classList.toggle('off', !S.micOn);
-  $('#micBtn').textContent = S.micOn ? '🎤' : '🔇';
-  $('#camBtn').classList.toggle('off', !S.camOn || S.noCam);
+  setIcon($('#micBtn'), S.micOn ? 'i-mic' : 'i-mic-off');
+  const camOn = S.camOn && !S.noCam;
+  $('#camBtn').classList.toggle('off', !camOn);
+  setIcon($('#camBtn'), camOn ? 'i-cam' : 'i-cam-off');
   renderLocalTile();
 }
 function chatVolume() { return Number($('#chatVol').value) / 100; }
 function movieVolume() { return Number($('#movieVol').value) / 100; }
 
 /* ---------------- chat ---------------- */
+function chatLogAppend(el) {
+  const log = $('#chatLog');
+  const empty = $('#chatEmpty');
+  if (empty) empty.classList.add('hidden');
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+}
 function chatMsg(name, text, me) {
   if (!text) return;
   const d = document.createElement('div');
   d.className = 'm' + (me ? ' me' : '');
-  d.innerHTML = `<b>${esc(name)}:</b> ${esc(text)}`;
-  const log = $('#chatLog');
-  log.appendChild(d);
-  log.scrollTop = log.scrollHeight;
+  d.innerHTML = `<span class="who">${esc(name)}</span>${esc(text)}`;
+  chatLogAppend(d);
   if (!me) toast(`💬 ${name}: ${text}`, 3500);
 }
 function sysMsg(text) {
   const d = document.createElement('div');
   d.className = 'sys'; d.textContent = text;
-  const log = $('#chatLog');
-  log.appendChild(d);
-  log.scrollTop = log.scrollHeight;
+  chatLogAppend(d);
 }
 function sendChat() {
   const inp = $('#chatInput');
@@ -479,7 +494,7 @@ function sendChat() {
   if (!text) return;
   inp.value = '';
   broadcast({ t: 'chat', text });
-  chatMsg('Вы', text, true);
+  chatMsg(t('you'), text, true);
 }
 
 /* ================= ПЛЕЕРЫ ================= */
@@ -503,9 +518,10 @@ function detect(url) {
   return { kind: 'site' };
 }
 
-function showPlaceholder(text, withPick) {
+function showPlaceholder(key, withPick, vars) {
+  S.ph = { key, withPick, vars };
   $('#placeholder').classList.remove('hidden');
-  $('#phText').textContent = text;
+  $('#phText').textContent = t(key, vars);
   $('#phPick').classList.toggle('hidden', !withPick);
 }
 function hidePlaceholder() { $('#placeholder').classList.add('hidden'); }
@@ -532,9 +548,9 @@ function FileAdapter(url, isHls) {
   const onErr = () => {
     if (destroyed || !v.error) return;
     if (NATIVE && !/^blob:/.test(url)) {
-      toast('Видео не открылось напрямую — открываю как сайт');
+      toast(t('file_as_site'));
       switchAdapter(SiteAdapter(url));
-    } else toast('Не удалось открыть видео');
+    } else toast(t('video_fail'));
   };
   const evs = ['play', 'pause', 'seeked', 'ratechange'];
   evs.forEach((t) => v.addEventListener(t, onEv));
@@ -556,7 +572,7 @@ function FileAdapter(url, isHls) {
     });
   } else useNative();
 
-  a.play = () => { const p = v.play(); if (p) p.catch(() => toast('Нажмите ▶ на видео')); };
+  a.play = () => { const p = v.play(); if (p) p.catch(() => toast(t('tap_play'))); };
   a.pause = () => v.pause();
   a.seek = (t) => { v.currentTime = t; };
   a.time = () => v.currentTime || 0;
@@ -615,8 +631,8 @@ function YouTubeAdapter(id, url) {
         onPlaybackRateChange: () => { if (a.onUser) a.onUser('ratechange'); },
         onError: (e) => {
           if (destroyed) return;
-          if (NATIVE) { toast('YouTube не разрешил встроенный плеер — открываю страницу'); switchAdapter(SiteAdapter(url)); }
-          else toast('Ошибка YouTube (' + e.data + ')');
+          if (NATIVE) { toast(t('yt_embed_blocked')); switchAdapter(SiteAdapter(url)); }
+          else toast(t('yt_error', { code: e.data }));
         },
       },
     });
@@ -631,7 +647,7 @@ function YouTubeAdapter(id, url) {
     }, 500);
   }).catch(() => {
     if (destroyed) return;
-    if (NATIVE) switchAdapter(SiteAdapter(url)); else toast('YouTube не загрузился');
+    if (NATIVE) switchAdapter(SiteAdapter(url)); else toast(t('yt_load_fail'));
   });
 
   a.play = () => { if (p && p.playVideo) p.playVideo(); };
@@ -666,14 +682,14 @@ function SiteAdapter(url) {
     const f = $('#siteFrame');
     f.classList.remove('hidden');
     f.src = url;
-    toast('Синхронизация сайтов работает только в приложении');
+    toast(t('site_app_only'));
     a.play = a.pause = a.seek = a.setRate = a.setVolume = () => {};
     a.time = () => 0; a.duration = () => 0; a.playing = () => false; a.rate = () => 1;
     a.destroy = () => { f.src = 'about:blank'; f.classList.add('hidden'); };
     return a;
   }
   $('#siteHole').classList.remove('hidden');
-  $('#siteHoleText').textContent = 'Загрузка страницы…';
+  $('#siteHoleText').textContent = t('page_loading');
   $('#siteBar').classList.remove('hidden');
   try { $('#siteHost').textContent = new URL(url).hostname; } catch (e) { $('#siteHost').textContent = ''; }
   reportRect();
@@ -688,7 +704,7 @@ function SiteAdapter(url) {
       if (m.phase === 'start') a.ready = false;
       return;
     }
-    if (m.type === 'blocked') { toast('Нажмите ▶ на самом видео один раз'); return; }
+    if (m.type === 'blocked') { toast(t('tap_play_once')); return; }
     if (typeof m.time === 'number') {
       st.time = m.time; st.paused = !!m.paused; st.rate = m.rate || 1; st.duration = m.duration || 0;
       st.at = performance.now();
@@ -696,7 +712,7 @@ function SiteAdapter(url) {
     if (!a.ready && (m.type === 'video' || m.type === 'tick' || m.type === 'event')) {
       a.ready = true;
       if (a.onReady) a.onReady();
-      toast('Видео на странице найдено — синхронизация включена');
+      toast(t('site_video_found'));
     }
     if (m.type === 'event' && a.ready && a.onUser) a.onUser(m.ev);
     updatePlayBtn();
@@ -747,14 +763,14 @@ function applyMedia(media, fromName, quiet) {
   S.media = media;
   S.lastState = null;
   destroyAdapter();
-  if (fromName && !quiet) toast(`${fromName} открыл(а) новое видео`);
+  if (fromName && !quiet) toast(t('opened_new', { name: fromName }));
   if (media.local) {
     $('#urlInput').value = '';
-    showPlaceholder(`${fromName || 'Собеседник'} смотрит файл «${media.name}». Выберите у себя такой же файл.`, true);
+    showPlaceholder('local_file_prompt', true, { name: fromName || t('peer_generic'), file: media.name });
     return;
   }
   $('#urlInput').value = media.url || '';
-  showPlaceholder('Загрузка…', false);
+  showPlaceholder('loading', false);
   const d = detect(media.url);
   let a;
   if (d.kind === 'youtube') a = YouTubeAdapter(d.id, media.url);
@@ -765,7 +781,7 @@ function applyMedia(media, fromName, quiet) {
 
 function userLoad() {
   const url = extractUrl($('#urlInput').value);
-  if (!url) return toast('Вставьте ссылку на видео или страницу с фильмом');
+  if (!url) return toast(t('paste_link'));
   $('#urlInput').blur();
   const media = { id: newId(), url, by: S.name };
   applyMedia(media, null);
@@ -776,19 +792,19 @@ function onFilePicked(f) {
   if (!f) return;
   const blobUrl = URL.createObjectURL(f);
   if (S.pickMode === 'match' && S.media && S.media.local) {
-    if (f.name !== S.media.name) toast('Имя файла отличается — убедитесь, что это тот же фильм');
+    if (f.name !== S.media.name) toast(t('file_name_differs'));
     destroyAdapter();
-    showPlaceholder('Загрузка…', false);
+    showPlaceholder('loading', false);
     switchAdapter(FileAdapter(blobUrl, false));
   } else {
     const media = { id: newId(), local: true, name: f.name, size: f.size, by: S.name };
     S.media = media; S.lastState = null;
     destroyAdapter();
-    showPlaceholder('Загрузка…', false);
+    showPlaceholder('loading', false);
     switchAdapter(FileAdapter(blobUrl, false));
     S.leader = S.myId;
     broadcast({ t: 'media', media });
-    toast('Собеседники должны выбрать у себя этот же файл');
+    toast(t('others_pick_file'));
   }
   S.pickMode = 'new';
 }
@@ -816,7 +832,7 @@ function onState(from, s, quiet) {
   S.lastState = Object.assign({}, s, { localAt: toLocalTime(from, s.at) });
   if (!S.adapter || !S.adapter.ready) return;
   applyStateNow(s.hb ? 2.0 : s.force ? 0.3 : 0.8);
-  if (!quiet && !s.hb) toast(`${nameOf(by)}: ${s.playing ? '▶ воспроизведение' : '⏸ пауза'} · ${fmt(s.pos)}`);
+  if (!quiet && !s.hb) toast(`${nameOf(by)}: ${s.playing ? t('st_playing') : t('st_paused')} · ${fmt(s.pos)}`);
 }
 function applyTo(a, playing, time, rate, tol) {
   if (a.applyState) return a.applyState(playing, time, rate, tol);
@@ -868,7 +884,7 @@ function onLocalUser(ev) {
 /** Наши кнопки управления: применить у себя и сразу разослать всем. */
 function doControl(playing, time, force) {
   const a = S.adapter;
-  if (!a || !a.ready || !S.media) return toast('Видео ещё не готово');
+  if (!a || !a.ready || !S.media) return toast(t('not_ready'));
   S.localActionAt = Date.now();
   S.ignoreUntil = Date.now() + 1200;
   const d = a.duration && a.duration();
@@ -896,19 +912,34 @@ setInterval(() => {
 
 function updatePlayBtn() {
   const a = S.adapter;
-  $('#playBtn').textContent = a && a.ready && a.playing() ? '⏸' : '▶';
+  setIcon($('#playBtn'), a && a.ready && a.playing() ? 'i-pause' : 'i-play');
 }
-setInterval(() => {
-  const a = S.adapter;
-  if (!a || !a.ready) { $('#timeText').textContent = '0:00'; return; }
-  const d = a.duration ? a.duration() : 0;
-  $('#timeText').textContent = fmt(a.time()) + (d ? ' / ' + fmt(d) : '');
-  updatePlayBtn();
-}, 500);
+function paintRange(el) {
+  const max = Number(el.max) || 1;
+  el.style.setProperty('--p', (Math.max(0, Math.min(1, Number(el.value) / max)) * 100).toFixed(2) + '%');
+}
+let seeking = false;
+function updateTime() {
+  const a = S.adapter, bar = $('#seekBar');
+  if (!a || !a.ready) {
+    $('#timeCur').textContent = '0:00'; $('#timeDur').textContent = '0:00';
+    if (!seeking) { bar.max = 1000; bar.value = 0; paintRange(bar); }
+    return;
+  }
+  const d = a.duration ? a.duration() : 0, cur = a.time();
+  $('#timeCur').textContent = fmt(seeking ? Number(bar.value) : cur);
+  $('#timeDur').textContent = d ? fmt(d) : '--:--';
+  if (!seeking) {
+    bar.max = d ? Math.floor(d) : 1000;
+    bar.value = d ? Math.floor(cur) : 0;
+    paintRange(bar);
+  }
+}
+setInterval(() => { updateTime(); updatePlayBtn(); }, 500);
 
 /* ================= ВХОД / ВЫХОД ================= */
 function prepareName() {
-  S.name = ($('#nameInput').value.trim() || 'Гость').slice(0, 24);
+  S.name = ($('#nameInput').value.trim() || t('guest')).slice(0, 24);
   store.set('name', S.name);
 }
 function setHomeBusy(busy, text) {
@@ -923,18 +954,18 @@ async function waitFor(fn, ms) {
     if (fn()) return;
     await sleep(100);
   }
-  throw new Error('Не удалось подключиться к комнате. Проверьте код и интернет.');
+  throw new Error(t('err_join'));
 }
 function errText(e) {
-  if (!e) return 'Ошибка';
-  if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') return 'Нет связи с сервером. Проверьте интернет.';
-  if (e.type === 'browser-incompatible') return 'Устройство не поддерживает видеосвязь.';
+  if (!e) return t('err_generic');
+  if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') return t('err_network');
+  if (e.type === 'browser-incompatible') return t('err_incompatible');
   return e.message || String(e);
 }
 
 async function createRoom() {
   prepareName();
-  setHomeBusy(true, 'Создаю комнату…');
+  setHomeBusy(true, t('creating'));
   try {
     await ensureLibs();
     await startLocalMedia();
@@ -943,10 +974,10 @@ async function createRoom() {
       try { await openPeer(PREFIX + code); S.code = code; }
       catch (e) { if (!e || e.type !== 'unavailable-id') throw e; }
     }
-    if (!S.peer) throw new Error('Не удалось создать комнату, попробуйте ещё раз');
+    if (!S.peer) throw new Error(t('err_create'));
     S.isHost = true; S.roomId = S.myId; S.roomOwner = S.myId; S.joined = true;
     enterRoom();
-    sysMsg('Комната создана. Отправьте код собеседнику.');
+    sysMsg(t('room_created_msg'));
   } catch (e) {
     cleanup();
     setHomeBusy(false, errText(e));
@@ -957,9 +988,9 @@ async function createRoom() {
 
 async function joinRoom() {
   const code = $('#codeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (code.length < 4) { $('#homeStatus').textContent = 'Введите код комнаты'; return; }
+  if (code.length < 4) { $('#homeStatus').textContent = t('enter_code'); return; }
   prepareName();
-  setHomeBusy(true, 'Подключаюсь…');
+  setHomeBusy(true, t('connecting'));
   try {
     await ensureLibs();
     await startLocalMedia();
@@ -985,7 +1016,7 @@ function enterRoom() {
   $('#home').classList.add('hidden');
   $('#room').classList.remove('hidden');
   $('#codeText').textContent = S.code;
-  if (!S.media) showPlaceholder('Вставьте ссылку на фильм ниже — он откроется у всех', false);
+  if (!S.media) showPlaceholder('ph_empty', false);
   renderLocalTile();
   for (const pe of S.peers.values()) if (pe.greeted) ensureTile(pe);
   updatePeople(); updateCallBar();
@@ -1010,7 +1041,7 @@ function leaveRoom() {
   setTimeout(() => {
     cleanup();
     $('#tiles').innerHTML = '';
-    $('#chatLog').innerHTML = '';
+    $('#chatLog').innerHTML = `<div id="chatEmpty" class="empty" data-i18n="chat_empty">${esc(t('chat_empty'))}</div>`;
     setTheater(false);
     $('#room').classList.add('hidden');
     $('#home').classList.remove('hidden');
@@ -1027,10 +1058,10 @@ function setTheater(on) {
 }
 
 function shareCode() {
-  const text = `Давай смотреть фильм вместе! Открой приложение «Смотрим вместе» и введи код комнаты: ${S.code}`;
+  const text = t('share_text', { code: S.code });
   if (NATIVE) NATIVE.share(text);
   else if (navigator.share) navigator.share({ text }).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(S.code).then(() => toast('Код скопирован'));
+  else if (navigator.clipboard) navigator.clipboard.writeText(S.code).then(() => toast(t('code_copied')));
 }
 
 /* ================= связь с Android ================= */
@@ -1043,7 +1074,7 @@ window.WTNative = {
   onBack() {
     if (S.theater) { setTheater(false); return true; }
     if (S.inRoom) {
-      if (window.confirm('Выйти из комнаты?')) leaveRoom();
+      if (window.confirm(t('confirm_leave'))) leaveRoom();
       return true;
     }
     return false;
@@ -1052,8 +1083,27 @@ window.WTNative = {
 };
 
 /* ================= UI ================= */
+function refreshLangDynamic() {
+  if (S.ph && !$('#placeholder').classList.contains('hidden')) showPlaceholder(S.ph.key, S.ph.withPick, S.ph.vars);
+  if ($('#tile-me')) renderLocalTile();
+  for (const pe of S.peers.values()) updateTile(pe);
+  if (!$('#siteHole').classList.contains('hidden')) $('#siteHoleText').textContent = t('page_loading');
+  const empty = $('#chatEmpty');
+  if (empty) empty.textContent = t('chat_empty');
+}
+function updateNameAvatar() {
+  const v = $('#nameInput').value.trim();
+  $('#nameAvatar').textContent = v ? initial(v) : '?';
+}
+
 function bindUI() {
+  applyLang();
+  document.querySelectorAll('[data-lang]').forEach((b) => {
+    b.onclick = () => { applyLang(b.dataset.lang); refreshLangDynamic(); };
+  });
   $('#nameInput').value = store.get('name', '');
+  updateNameAvatar();
+  $('#nameInput').addEventListener('input', updateNameAvatar);
   $('#codeInput').value = '';
   $('#turnUrl').value = store.get('turnUrl', '');
   $('#turnUser').value = store.get('turnUser', '');
@@ -1068,7 +1118,7 @@ function bindUI() {
     store.set('turnUser', $('#turnUser').value.trim());
     store.set('turnPass', $('#turnPass').value.trim());
     store.set('camQuality', $('#camQuality').value);
-    toast('Сохранено');
+    toast(t('saved'));
   };
 
   $('#loadBtn').onclick = userLoad;
@@ -1076,8 +1126,8 @@ function bindUI() {
   $('#pasteBtn').onclick = async () => {
     try {
       const t = NATIVE && NATIVE.clipboardText ? NATIVE.clipboardText() : await navigator.clipboard.readText();
-      if (t) { $('#urlInput').value = t.trim(); userLoad(); } else toast('Буфер обмена пуст');
-    } catch (e) { toast('Вставьте ссылку вручную'); }
+      if (t) { $('#urlInput').value = t.trim(); userLoad(); } else toast(t('clipboard_empty'));
+    } catch (e) { toast(t('paste_manually')); }
   };
   $('#fileBtn').onclick = () => { S.pickMode = 'new'; $('#filePick').value = ''; $('#filePick').click(); };
   $('#phPick').onclick = () => { S.pickMode = 'match'; $('#filePick').value = ''; $('#filePick').click(); };
@@ -1087,13 +1137,13 @@ function bindUI() {
   $('#siteReload').onclick = () => NATIVE && NATIVE.siteReload();
   $('#sharePage').onclick = () => {
     const url = NATIVE ? NATIVE.getSiteUrl() : '';
-    if (!url || !/^https?:/i.test(url)) return toast('Страница ещё не загружена');
+    if (!url || !/^https?:/i.test(url)) return toast(t('page_not_loaded'));
     // У себя страница уже открыта — просто отправляем её остальным.
     const media = { id: newId(), url, by: S.name };
     S.media = media; S.lastState = null; S.leader = S.myId;
     $('#urlInput').value = url;
     broadcast({ t: 'media', media, state: readyState() });
-    toast('Страница отправлена всем');
+    toast(t('page_sent'));
   };
 
   $('#playBtn').onclick = () => { const a = S.adapter; if (a && a.ready) doControl(!a.playing(), a.time()); };
@@ -1101,17 +1151,32 @@ function bindUI() {
   $('#fwd10').onclick = () => { const a = S.adapter; if (a && a.ready) doControl(a.playing(), a.time() + 10); };
   $('#syncBtn').onclick = () => {
     const a = S.adapter;
-    if (!a || !a.ready) return toast('Видео ещё не готово');
+    if (!a || !a.ready) return toast(t('not_ready'));
     doControl(a.playing(), a.time(), true);
-    toast('Всем выставлено ваше время');
+    toast(t('synced_all'));
   };
 
   $('#micBtn').onclick = toggleMic;
   $('#camBtn').onclick = toggleCam;
   $('#flipBtn').onclick = flipCam;
-  $('#movieVol').addEventListener('input', () => { if (S.adapter && S.adapter.ready) S.adapter.setVolume(movieVolume()); });
+  $('#movieVol').addEventListener('input', () => { paintRange($('#movieVol')); if (S.adapter && S.adapter.ready) S.adapter.setVolume(movieVolume()); });
   $('#chatVol').addEventListener('input', () => {
+    paintRange($('#chatVol'));
     for (const pe of S.peers.values()) if (pe.tile) pe.tile.querySelector('video').volume = chatVolume();
+  });
+
+  paintRange($('#movieVol')); paintRange($('#chatVol'));
+  const bar = $('#seekBar');
+  bar.addEventListener('input', () => {
+    seeking = true;
+    paintRange(bar);
+    $('#timeCur').textContent = fmt(Number(bar.value));
+  });
+  bar.addEventListener('change', () => {
+    const a = S.adapter;
+    seeking = false;
+    if (a && a.ready && a.duration && a.duration()) doControl(a.playing(), Number(bar.value));
+    else updateTime();
   });
 
   $('#chatSend').onclick = sendChat;
@@ -1119,7 +1184,7 @@ function bindUI() {
 
   $('#codeChip').onclick = shareCode;
   $('#theaterBtn').onclick = () => setTheater(!S.theater);
-  $('#leaveBtn').onclick = () => { if (window.confirm('Выйти из комнаты?')) leaveRoom(); };
+  $('#leaveBtn').onclick = () => { if (window.confirm(t('confirm_leave'))) leaveRoom(); };
 
   if (window.ResizeObserver) new ResizeObserver(reportRect).observe($('#stage'));
   window.addEventListener('resize', () => setTimeout(reportRect, 120));

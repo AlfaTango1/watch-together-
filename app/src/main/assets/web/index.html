@@ -3,61 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>Смотрим вместе</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<!-- ============ Иконки ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10.3-6.8c.6-.4.6-1.2 0-1.6L9.6 4.4C8.9 3.9 8 4.4 8 5.2z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.3" fill="currentColor" stroke="none"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-back10" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.8v4.4h4.4"/><text x="12.2" y="15.3" font-size="7.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></symbol>
+  <symbol id="i-fwd10" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3.8v4.4h-4.4"/><text x="11.8" y="15.3" font-size="7.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 9.5V6a3 3 0 0 0-5.8-1.1M9 9v2a3 3 0 0 0 4.7 2.5"/><path d="M5.5 11a6.5 6.5 0 0 0 10.6 5M18.5 11c0 .7-.1 1.3-.3 1.9M12 17.5V21M8.5 21h7M4 4l16 16"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.6"/><path d="M15.5 10.4l4.3-2.6c.5-.3 1.2.1 1.2.7v7c0 .6-.7 1-1.2.7l-4.3-2.6"/></symbol>
+  <symbol id="i-cam-off" viewBox="0 0 24 24"><path d="M15.5 13.6V9.1a2.6 2.6 0 0 0-2.6-2.6H9.4M5.4 6.6A2.6 2.6 0 0 0 3 9.1v5.8a2.6 2.6 0 0 0 2.6 2.6h7.3c.7 0 1.4-.3 1.8-.8"/><path d="M15.5 10.4l4.3-2.6c.5-.3 1.2.1 1.2.7v7M4 4l16 16"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13.3 4.8M4.5 12a7.5 7.5 0 0 1 13.3-4.8"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5.5" y="4.5" width="13" height="16" rx="2.5"/><path d="M9 4.5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.5M9 11h6M9 15h4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.8l2.2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12.2L19.4 5c.6-.3 1.2.3.9.9L13.2 20.3c-.3.6-1.2.5-1.3-.1l-1.3-5.4-5.5-1.4c-.6-.2-.7-1-.1-1.2z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11.5M7.8 7.7L12 3.5l4.2 4.2"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></symbol>
+  <symbol id="i-leave" viewBox="0 0 24 24"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M19.5 11A7.5 7.5 0 0 0 6 7.2L4.5 8.8M4.5 13A7.5 7.5 0 0 0 18 16.8l1.5-1.6"/><path d="M4.5 4.5v4.3h4.3M19.5 19.5v-4.3h-4.3"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3.8v4.4h-4.4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.6 3.6 5.4 3.6 8.5s-1.2 5.9-3.6 8.5c-2.4-2.6-3.6-5.4-3.6-8.5s1.2-5.9 3.6-8.5z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.3L12 5.6v12.8l-4.7-3.9H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-8.5L6 21v-3.5H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="13" rx="3.5"/><path d="M10 9v5l4.5-2.5z" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></symbol>
+</svg>
+
 <!-- ============ Главный экран ============ -->
 <section id="home" class="screen">
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="home-top">
+    <div class="lang-switch" role="group">
+      <button data-lang="ru">RU</button><button data-lang="en">EN</button><button data-lang="uz">UZ</button>
+    </div>
+  </header>
+
   <div class="brand">
-    <div class="logo">🎬</div>
-    <h1>Смотрим вместе</h1>
-    <p>Фильм синхронно у всех + видеочат</p>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f6d"/><stop offset="1" stop-color="#9b5cff"/></linearGradient></defs>
+        <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#lg)"/>
+        <path d="M26 21.5v17c0 1.2 1.3 1.9 2.3 1.3l13.4-8.5c.9-.6.9-2 0-2.6l-13.4-8.5c-1-.6-2.3.1-2.3 1.3z" fill="#fff"/>
+        <circle cx="24" cy="49" r="3.6" fill="#fff" opacity=".9"/><circle cx="34" cy="49" r="3.6" fill="#fff" opacity=".7"/><circle cx="44" cy="49" r="3.6" fill="#fff" opacity=".5"/>
+      </svg>
+    </div>
+    <h1 data-i18n="app_name">Смотрим вместе</h1>
+    <p data-i18n="tagline"></p>
   </div>
 
-  <label class="field">Ваше имя
-    <input id="nameInput" maxlength="24" placeholder="Например, Азиз" autocomplete="off">
-  </label>
-
-  <button id="createBtn" class="btn primary big">＋ Создать комнату</button>
-
-  <div class="or"><span>или войти по коду</span></div>
-
-  <div class="row">
-    <input id="codeInput" maxlength="6" placeholder="Код комнаты" autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <button id="joinBtn" class="btn">Войти</button>
+  <div class="features">
+    <span class="feat"><svg class="ic"><use href="#i-screen"/></svg><span data-i18n="feat_yt"></span></span>
+    <span class="feat"><svg class="ic"><use href="#i-globe"/></svg><span data-i18n="feat_sites"></span></span>
+    <span class="feat"><svg class="ic"><use href="#i-film"/></svg><span data-i18n="feat_files"></span></span>
+    <span class="feat"><svg class="ic"><use href="#i-cam"/></svg><span data-i18n="feat_call"></span></span>
   </div>
 
-  <div id="homeStatus" class="status"></div>
+  <div class="panel glass">
+    <label class="field">
+      <span class="label" data-i18n="your_name"></span>
+      <span class="name-row">
+        <span id="nameAvatar" class="avatar">?</span>
+        <input id="nameInput" maxlength="24" data-i18n-ph="name_ph" autocomplete="off">
+      </span>
+    </label>
 
-  <details class="card">
-    <summary>Что можно смотреть</summary>
-    <ul>
-      <li><b>YouTube</b> — любая ссылка на видео.</li>
-      <li><b>Прямая ссылка на файл</b> — .mp4, .webm, .m3u8 и т.п.</li>
-      <li><b>Сайт с фильмом</b> — страница откроется у всех, а плеер на ней синхронизируется (работает на большинстве сайтов с обычным плеером).</li>
-      <li><b>Файл с телефона</b> — у каждого должен быть свой одинаковый файл; приложение синхронизирует время.</li>
+    <button id="createBtn" class="btn primary big"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="create_room"></span></button>
+
+    <div class="or"><span data-i18n="or_join"></span></div>
+
+    <div class="join-row">
+      <input id="codeInput" maxlength="6" data-i18n-ph="code_ph" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button id="joinBtn" class="btn soft" data-i18n="join"></button>
+    </div>
+
+    <div id="homeStatus" class="status"></div>
+  </div>
+
+  <details class="card fold">
+    <summary><svg class="ic"><use href="#i-info"/></svg><span data-i18n="what_title"></span><svg class="ic chev"><use href="#i-chevron"/></svg></summary>
+    <ul class="what">
+      <li><svg class="ic"><use href="#i-screen"/></svg><span data-i18n-html="what_yt"></span></li>
+      <li><svg class="ic"><use href="#i-link"/></svg><span data-i18n-html="what_file"></span></li>
+      <li><svg class="ic"><use href="#i-globe"/></svg><span data-i18n-html="what_site"></span></li>
+      <li><svg class="ic"><use href="#i-folder"/></svg><span data-i18n-html="what_local"></span></li>
     </ul>
-    <p class="muted">Совет: наденьте наушники — так звук фильма не попадёт в микрофон.</p>
+    <p class="tip"><svg class="ic"><use href="#i-headphones"/></svg><span data-i18n="tip_headphones"></span></p>
   </details>
 
-  <details class="card">
-    <summary>Настройки соединения</summary>
-    <p class="muted">Если видео собеседника не появляется (сложные сети мобильных операторов), укажите свой TURN-сервер. Необязательно.</p>
-    <label class="field">TURN адрес(а) через запятую
+  <details class="card fold">
+    <summary><svg class="ic"><use href="#i-gear"/></svg><span data-i18n="settings_title"></span><svg class="ic chev"><use href="#i-chevron"/></svg></summary>
+    <p class="muted small" data-i18n="turn_hint"></p>
+    <label class="field"><span class="label" data-i18n="turn_url"></span>
       <input id="turnUrl" placeholder="turn:example.com:3478" autocomplete="off" spellcheck="false">
     </label>
-    <label class="field">Логин<input id="turnUser" autocomplete="off" spellcheck="false"></label>
-    <label class="field">Пароль<input id="turnPass" autocomplete="off" spellcheck="false"></label>
-    <label class="field">Качество камеры
+    <div class="two">
+      <label class="field"><span class="label" data-i18n="turn_user"></span><input id="turnUser" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span class="label" data-i18n="turn_pass"></span><input id="turnPass" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <label class="field"><span class="label" data-i18n="cam_quality"></span>
       <select id="camQuality">
-        <option value="low">Экономное (320p)</option>
-        <option value="mid" selected>Обычное (480p)</option>
-        <option value="high">Высокое (720p)</option>
+        <option value="low" data-i18n="q_low"></option>
+        <option value="mid" data-i18n="q_mid" selected></option>
+        <option value="high" data-i18n="q_high"></option>
       </select>
     </label>
-    <button id="saveSettings" class="btn">Сохранить</button>
+    <button id="saveSettings" class="btn soft full" data-i18n="save"></button>
   </details>
 </section>
 
@@ -65,64 +130,78 @@
 <section id="room" class="screen hidden">
   <div id="stage">
     <div id="placeholder" class="ph">
-      <div class="ph-icon">🍿</div>
-      <div id="phText">Вставьте ссылку на фильм ниже — он откроется у всех</div>
-      <button id="phPick" class="btn hidden">📁 Выбрать файл</button>
+      <div class="ph-icon"><svg class="ic"><use href="#i-film"/></svg></div>
+      <div id="phText"></div>
+      <button id="phPick" class="btn soft hidden"><svg class="ic"><use href="#i-folder"/></svg><span data-i18n="choose_file"></span></button>
     </div>
     <video id="fileVideo" class="hidden" playsinline controls preload="auto"></video>
     <div id="ytWrap" class="hidden"></div>
     <iframe id="siteFrame" class="hidden" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
-    <div id="siteHole" class="hidden"><div class="spinner"></div><div id="siteHoleText">Загрузка страницы…</div></div>
+    <div id="siteHole" class="hidden"><div class="spinner"></div><div id="siteHoleText"></div></div>
   </div>
 
   <div id="side">
     <div id="topbar">
-      <button id="codeChip" class="chip" title="Поделиться кодом">Код: <b id="codeText">——</b> ↗</button>
-      <span id="people" class="chip ghost">👥 1</span>
-      <span id="net" class="chip warn hidden"></span>
+      <button id="codeChip" class="code-pill" data-i18n-title="share_code">
+        <span class="code-label" data-i18n="code"></span><b id="codeText">-----</b><svg class="ic"><use href="#i-share"/></svg>
+      </button>
+      <span id="people" class="pill"><svg class="ic"><use href="#i-users"/></svg><span id="peopleN">1</span></span>
+      <span id="net" class="pill warn hidden"></span>
       <span class="grow"></span>
-      <button id="theaterBtn" class="icon" title="Кинорежим">⛶</button>
-      <button id="leaveBtn" class="icon danger" title="Выйти">✕</button>
+      <button id="theaterBtn" class="icon" data-i18n-title="theater"><svg class="ic"><use href="#i-expand"/></svg></button>
+      <button id="leaveBtn" class="icon danger" data-i18n-title="leave"><svg class="ic"><use href="#i-leave"/></svg></button>
     </div>
 
-    <div id="urlBar" class="row">
-      <input id="urlInput" type="url" inputmode="url" placeholder="Ссылка: YouTube, сайт, .mp4…" autocomplete="off" spellcheck="false">
-      <button id="pasteBtn" class="icon" title="Вставить">📋</button>
-      <button id="loadBtn" class="btn primary">Открыть</button>
-      <button id="fileBtn" class="icon" title="Файл с телефона">📁</button>
+    <div class="card now">
+      <div class="card-head"><svg class="ic"><use href="#i-film"/></svg><span class="grow" data-i18n="now_watching"></span><button id="syncBtn" class="btn soft small sync" data-i18n-title="sync_all_title"><svg class="ic"><use href="#i-sync"/></svg><span data-i18n="sync_all"></span></button></div>
+      <div id="urlBar" class="url-field">
+        <svg class="ic lead"><use href="#i-link"/></svg>
+        <input id="urlInput" type="url" inputmode="url" data-i18n-ph="url_ph" autocomplete="off" spellcheck="false">
+        <button id="pasteBtn" class="mini" data-i18n-title="paste"><svg class="ic"><use href="#i-paste"/></svg></button>
+        <button id="fileBtn" class="mini" data-i18n-title="file_phone"><svg class="ic"><use href="#i-folder"/></svg></button>
+      </div>
+      <button id="loadBtn" class="btn primary full"><svg class="ic"><use href="#i-play"/></svg><span data-i18n="open"></span></button>
+
+      <div id="siteBar" class="site-bar hidden">
+        <button id="siteBack" class="icon sm" data-i18n-title="back"><svg class="ic"><use href="#i-left"/></svg></button>
+        <button id="siteReload" class="icon sm" data-i18n-title="reload"><svg class="ic"><use href="#i-reload"/></svg></button>
+        <span id="siteHost" class="grow ellipsis muted small"></span>
+        <button id="sharePage" class="btn soft small"><svg class="ic"><use href="#i-share"/></svg><span data-i18n="share_page"></span></button>
+      </div>
+
+      <div class="seek">
+        <span id="timeCur" class="time">0:00</span>
+        <input id="seekBar" type="range" min="0" max="1000" value="0" step="1">
+        <span id="timeDur" class="time">0:00</span>
+      </div>
+
+      <div id="ctrlBar" class="controls">
+        <button id="back10" class="icon" data-i18n-title="back10"><svg class="ic"><use href="#i-back10"/></svg></button>
+        <button id="playBtn" class="play" data-i18n-title="play_pause"><svg class="ic"><use href="#i-play"/></svg></button>
+        <button id="fwd10" class="icon" data-i18n-title="fwd10"><svg class="ic"><use href="#i-fwd10"/></svg></button>
+      </div>
     </div>
 
-    <div id="siteBar" class="row hidden">
-      <button id="siteBack" class="icon" title="Назад">←</button>
-      <button id="siteReload" class="icon" title="Обновить">⟳</button>
-      <span id="siteHost" class="grow ellipsis muted"></span>
-      <button id="sharePage" class="btn small">📤 Эту страницу — всем</button>
-    </div>
-
-    <div id="ctrlBar" class="row">
-      <button id="back10" class="icon" title="-10 сек">⏪</button>
-      <button id="playBtn" class="icon big-icon" title="Пуск/пауза">▶</button>
-      <button id="fwd10" class="icon" title="+10 сек">⏩</button>
-      <span id="timeText" class="time">0:00</span>
-      <span class="grow"></span>
-      <button id="syncBtn" class="btn small" title="Поставить всем такое же время, как у меня">⟲ Всех ко мне</button>
-    </div>
-
+    <div class="section-head"><svg class="ic"><use href="#i-users"/></svg><span data-i18n="participants"></span></div>
     <div id="tiles"></div>
 
-    <div id="callBar" class="row">
-      <button id="micBtn" class="icon on" title="Микрофон">🎤</button>
-      <button id="camBtn" class="icon on" title="Камера">📷</button>
-      <button id="flipBtn" class="icon" title="Сменить камеру">🔄</button>
-      <label class="vol" title="Громкость фильма">🎬<input id="movieVol" type="range" min="0" max="100" value="100"></label>
-      <label class="vol" title="Громкость собеседников">🗣<input id="chatVol" type="range" min="0" max="100" value="100"></label>
+    <div id="callBar" class="call-bar">
+      <button id="micBtn" class="round" data-i18n-title="mic"><svg class="ic"><use href="#i-mic"/></svg></button>
+      <button id="camBtn" class="round" data-i18n-title="cam"><svg class="ic"><use href="#i-cam"/></svg></button>
+      <button id="flipBtn" class="round" data-i18n-title="flip"><svg class="ic"><use href="#i-flip"/></svg></button>
     </div>
 
-    <div id="chat">
-      <div id="chatLog"></div>
-      <div class="row">
-        <input id="chatInput" placeholder="Сообщение…" autocomplete="off" maxlength="300">
-        <button id="chatSend" class="icon">➤</button>
+    <div class="card sound">
+      <label class="vol"><span class="vol-label"><svg class="ic"><use href="#i-film"/></svg><span data-i18n="vol_movie"></span></span><input id="movieVol" type="range" min="0" max="100" value="100"></label>
+      <label class="vol"><span class="vol-label"><svg class="ic"><use href="#i-volume"/></svg><span data-i18n="vol_voices"></span></span><input id="chatVol" type="range" min="0" max="100" value="100"></label>
+    </div>
+
+    <div id="chat" class="card">
+      <div class="card-head"><svg class="ic"><use href="#i-chat"/></svg><span data-i18n="chat"></span></div>
+      <div id="chatLog"><div id="chatEmpty" class="empty" data-i18n="chat_empty"></div></div>
+      <div class="chat-input">
+        <input id="chatInput" data-i18n-ph="chat_ph" autocomplete="off" maxlength="300">
+        <button id="chatSend" class="send"><svg class="ic"><use href="#i-send"/></svg></button>
       </div>
     </div>
   </div>
@@ -133,6 +212,7 @@
 
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/hls.min.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

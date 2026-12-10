@@ -302,7 +302,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface fun share(text: String) = runOnUiThread {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-            try { startActivity(Intent.createChooser(send, "Поделиться кодом")) } catch (e: Exception) { }
+            try { startActivity(Intent.createChooser(send, null)) } catch (e: Exception) { }
         }
 
         @JavascriptInterface fun clipboardText(): String {
@@ -380,7 +380,7 @@ class MainActivity : Activity() {
                 putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("video/*", "audio/*", "application/x-matroska"))
             }
             return try {
-                startActivityForResult(Intent.createChooser(intent, "Выберите видео"), REQ_FILE)
+                startActivityForResult(Intent.createChooser(intent, null), REQ_FILE)
                 true
             } catch (e: ActivityNotFoundException) {
                 fileCallback = null
