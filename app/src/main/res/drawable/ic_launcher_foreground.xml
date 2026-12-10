@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A screen with a play triangle and two small heads below it (watching together). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- screen -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M32,30 L76,30 A4,4 0 0,1 80,34 L80,60 A4,4 0 0,1 76,64 L32,64 A4,4 0 0,1 28,60 L28,34 A4,4 0 0,1 32,30 Z" />
+    <!-- play -->
+    <path android:fillColor="#FF5A5F" android:pathData="M49,39 L62,47 L49,55 Z" />
+    <!-- two heads -->
+    <path android:fillColor="#FFFFFF" android:pathData="M46,73 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M62,73 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+</vector>

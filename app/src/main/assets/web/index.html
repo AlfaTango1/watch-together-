@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Смотрим вместе</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ Главный экран ============ -->
+<section id="home" class="screen">
+  <div class="brand">
+    <div class="logo">🎬</div>
+    <h1>Смотрим вместе</h1>
+    <p>Фильм синхронно у всех + видеочат</p>
+  </div>
+
+  <label class="field">Ваше имя
+    <input id="nameInput" maxlength="24" placeholder="Например, Азиз" autocomplete="off">
+  </label>
+
+  <button id="createBtn" class="btn primary big">＋ Создать комнату</button>
+
+  <div class="or"><span>или войти по коду</span></div>
+
+  <div class="row">
+    <input id="codeInput" maxlength="6" placeholder="Код комнаты" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button id="joinBtn" class="btn">Войти</button>
+  </div>
+
+  <div id="homeStatus" class="status"></div>
+
+  <details class="card">
+    <summary>Что можно смотреть</summary>
+    <ul>
+      <li><b>YouTube</b> — любая ссылка на видео.</li>
+      <li><b>Прямая ссылка на файл</b> — .mp4, .webm, .m3u8 и т.п.</li>
+      <li><b>Сайт с фильмом</b> — страница откроется у всех, а плеер на ней синхронизируется (работает на большинстве сайтов с обычным плеером).</li>
+      <li><b>Файл с телефона</b> — у каждого должен быть свой одинаковый файл; приложение синхронизирует время.</li>
+    </ul>
+    <p class="muted">Совет: наденьте наушники — так звук фильма не попадёт в микрофон.</p>
+  </details>
+
+  <details class="card">
+    <summary>Настройки соединения</summary>
+    <p class="muted">Если видео собеседника не появляется (сложные сети мобильных операторов), укажите свой TURN-сервер. Необязательно.</p>
+    <label class="field">TURN адрес(а) через запятую
+      <input id="turnUrl" placeholder="turn:example.com:3478" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="field">Логин<input id="turnUser" autocomplete="off" spellcheck="false"></label>
+    <label class="field">Пароль<input id="turnPass" autocomplete="off" spellcheck="false"></label>
+    <label class="field">Качество камеры
+      <select id="camQuality">
+        <option value="low">Экономное (320p)</option>
+        <option value="mid" selected>Обычное (480p)</option>
+        <option value="high">Высокое (720p)</option>
+      </select>
+    </label>
+    <button id="saveSettings" class="btn">Сохранить</button>
+  </details>
+</section>
+
+<!-- ============ Комната ============ -->
+<section id="room" class="screen hidden">
+  <div id="stage">
+    <div id="placeholder" class="ph">
+      <div class="ph-icon">🍿</div>
+      <div id="phText">Вставьте ссылку на фильм ниже — он откроется у всех</div>
+      <button id="phPick" class="btn hidden">📁 Выбрать файл</button>
+    </div>
+    <video id="fileVideo" class="hidden" playsinline controls preload="auto"></video>
+    <div id="ytWrap" class="hidden"></div>
+    <iframe id="siteFrame" class="hidden" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+    <div id="siteHole" class="hidden"><div class="spinner"></div><div id="siteHoleText">Загрузка страницы…</div></div>
+  </div>
+
+  <div id="side">
+    <div id="topbar">
+      <button id="codeChip" class="chip" title="Поделиться кодом">Код: <b id="codeText">——</b> ↗</button>
+      <span id="people" class="chip ghost">👥 1</span>
+      <span id="net" class="chip warn hidden"></span>
+      <span class="grow"></span>
+      <button id="theaterBtn" class="icon" title="Кинорежим">⛶</button>
+      <button id="leaveBtn" class="icon danger" title="Выйти">✕</button>
+    </div>
+
+    <div id="urlBar" class="row">
+      <input id="urlInput" type="url" inputmode="url" placeholder="Ссылка: YouTube, сайт, .mp4…" autocomplete="off" spellcheck="false">
+      <button id="pasteBtn" class="icon" title="Вставить">📋</button>
+      <button id="loadBtn" class="btn primary">Открыть</button>
+      <button id="fileBtn" class="icon" title="Файл с телефона">📁</button>
+    </div>
+
+    <div id="siteBar" class="row hidden">
+      <button id="siteBack" class="icon" title="Назад">←</button>
+      <button id="siteReload" class="icon" title="Обновить">⟳</button>
+      <span id="siteHost" class="grow ellipsis muted"></span>
+      <button id="sharePage" class="btn small">📤 Эту страницу — всем</button>
+    </div>
+
+    <div id="ctrlBar" class="row">
+      <button id="back10" class="icon" title="-10 сек">⏪</button>
+      <button id="playBtn" class="icon big-icon" title="Пуск/пауза">▶</button>
+      <button id="fwd10" class="icon" title="+10 сек">⏩</button>
+      <span id="timeText" class="time">0:00</span>
+      <span class="grow"></span>
+      <button id="syncBtn" class="btn small" title="Поставить всем такое же время, как у меня">⟲ Всех ко мне</button>
+    </div>
+
+    <div id="tiles"></div>
+
+    <div id="callBar" class="row">
+      <button id="micBtn" class="icon on" title="Микрофон">🎤</button>
+      <button id="camBtn" class="icon on" title="Камера">📷</button>
+      <button id="flipBtn" class="icon" title="Сменить камеру">🔄</button>
+      <label class="vol" title="Громкость фильма">🎬<input id="movieVol" type="range" min="0" max="100" value="100"></label>
+      <label class="vol" title="Громкость собеседников">🗣<input id="chatVol" type="range" min="0" max="100" value="100"></label>
+    </div>
+
+    <div id="chat">
+      <div id="chatLog"></div>
+      <div class="row">
+        <input id="chatInput" placeholder="Сообщение…" autocomplete="off" maxlength="300">
+        <button id="chatSend" class="icon">➤</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<input type="file" id="filePick" accept="video/*,audio/*,.mkv" hidden>
+<div id="toast"></div>
+
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/hls.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

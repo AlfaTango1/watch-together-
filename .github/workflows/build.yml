@@ -1,0 +1,60 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Download web libraries (PeerJS, hls.js) into the app
+        run: |
+          mkdir -p app/src/main/assets/web/lib
+          curl -fsSL --retry 3 -o app/src/main/assets/web/lib/peerjs.min.js https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js
+          curl -fsSL --retry 3 -o app/src/main/assets/web/lib/hls.min.js https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js
+          ls -la app/src/main/assets/web/lib
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log
+
+      - name: Report build errors
+        if: failure()
+        run: |
+          grep -E "^e: |error:|ERROR:|What went wrong|AAPT|Execution failed" -A2 build.log \
+            | grep -v '^--$' | head -40 \
+            | while IFS= read -r line; do echo "::error::${line}"; done
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk SmotrimVmeste-${{ github.run_number }}.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmotrimVmeste-apk
+          path: SmotrimVmeste-${{ github.run_number }}.apk
+
+      - name: Publish release (easy download from the phone)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "build-${{ github.run_number }}" \
+            "SmotrimVmeste-${{ github.run_number }}.apk" \
+            --title "Смотрим вместе — сборка ${{ github.run_number }}" \
+            --notes "APK из коммита ${{ github.sha }}. Скачайте .apk на телефон и установите."

@@ -1,0 +1,9 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+# Downloaded at build time by the GitHub workflow
+/app/src/main/assets/web/lib/*.js
