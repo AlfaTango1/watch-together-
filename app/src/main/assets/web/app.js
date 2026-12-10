@@ -454,6 +454,7 @@ function updatePeople() {
   let n = 1;
   for (const p of S.peers.values()) if (p.greeted && !p.temp) n++;
   $('#peopleN').textContent = n;
+  $('#peopleText').textContent = t('people_count', { n });
 }
 function setIcon(btn, id) { btn.querySelector('use').setAttribute('href', '#' + id); }
 function updateCallBar() {
@@ -1064,6 +1065,78 @@ function shareCode() {
   else if (navigator.clipboard) navigator.clipboard.writeText(S.code).then(() => toast(t('code_copied')));
 }
 
+/* ================= ИНТРО и КРАТКАЯ ИНСТРУКЦИЯ ================= */
+const HEART_PATH = 'M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 4 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.3 0 5.7 3.1 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z';
+const HEART_COLORS = ['#ffffff', '#ffd1e3', '#ff9ac0', '#ff6c9f', '#f04d86', '#d9a6ff'];
+function spawnHearts() {
+  const box = $('#hearts');
+  box.innerHTML = '';
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < 26; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-fly';
+    const size = rnd(12, 38);
+    h.style.left = rnd(-2, 98) + '%';
+    h.style.width = h.style.height = size + 'px';
+    h.style.animationDuration = rnd(5, 10) + 's';
+    h.style.animationDelay = rnd(-8, 1.5) + 's';
+    h.style.setProperty('--o', rnd(0.45, 0.95).toFixed(2));
+    const col = HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)];
+    h.innerHTML = `<svg viewBox="0 0 24 24" style="animation-duration:${rnd(1.6, 3.2).toFixed(1)}s"><path d="${HEART_PATH}" fill="${col}"/></svg>`;
+    box.appendChild(h);
+  }
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement('i');
+    s.className = 'twinkle';
+    s.style.left = rnd(0, 100) + '%';
+    s.style.top = rnd(0, 100) + '%';
+    s.style.animationDelay = rnd(0, 2.4) + 's';
+    box.appendChild(s);
+  }
+}
+function showIntro(done) {
+  const el = $('#intro');
+  el.classList.remove('hidden', 'out');
+  spawnHearts();
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    el.classList.add('out');
+    setTimeout(() => { el.classList.add('hidden'); $('#hearts').innerHTML = ''; if (done) done(); }, 700);
+  };
+  el.onclick = finish;
+  setTimeout(finish, 4300);
+}
+
+let guideIndex = 0, guideScrollT = null;
+function guideCount() { return $('#guideSlides').children.length; }
+function updateGuideButton() {
+  $('#guideNext').textContent = guideIndex >= guideCount() - 1 ? t('start') : t('next');
+}
+function syncGuideDots() {
+  const box = $('#guideSlides');
+  guideIndex = Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
+  document.querySelectorAll('#guideDots i').forEach((d, i) => d.classList.toggle('on', i === guideIndex));
+  updateGuideButton();
+}
+function openGuide() {
+  $('#guide').classList.remove('hidden');
+  const box = $('#guideSlides');
+  box.scrollLeft = 0;
+  guideIndex = 0;
+  syncGuideDots();
+}
+function closeGuide() {
+  $('#guide').classList.add('hidden');
+  store.set('guideSeen', '1');
+}
+function guideNext() {
+  if (guideIndex >= guideCount() - 1) return closeGuide();
+  const box = $('#guideSlides');
+  box.scrollTo({ left: (guideIndex + 1) * box.clientWidth, behavior: 'smooth' });
+}
+
 /* ================= связь с Android ================= */
 window.WTNative = {
   onSite(json) {
@@ -1090,6 +1163,8 @@ function refreshLangDynamic() {
   if (!$('#siteHole').classList.contains('hidden')) $('#siteHoleText').textContent = t('page_loading');
   const empty = $('#chatEmpty');
   if (empty) empty.textContent = t('chat_empty');
+  updatePeople();
+  updateGuideButton();
 }
 function updateNameAvatar() {
   const v = $('#nameInput').value.trim();
@@ -1111,6 +1186,20 @@ function bindUI() {
   $('#camQuality').value = store.get('camQuality', 'mid');
 
   $('#createBtn').onclick = createRoom;
+  $('#createBtn2').onclick = createRoom;
+  $('#helpBtn').onclick = openGuide;
+  $('#howLink').onclick = openGuide;
+  $('#settingsBtn').onclick = () => {
+    const d = $('#settings');
+    d.open = true;
+    d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  $('#guideNext').onclick = guideNext;
+  $('#guideSkip').onclick = closeGuide;
+  $('#guideSlides').addEventListener('scroll', () => {
+    clearTimeout(guideScrollT);
+    guideScrollT = setTimeout(syncGuideDots, 60);
+  }, { passive: true });
   $('#joinBtn').onclick = joinRoom;
   $('#codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom(); });
   $('#saveSettings').onclick = () => {
@@ -1159,9 +1248,10 @@ function bindUI() {
   $('#micBtn').onclick = toggleMic;
   $('#camBtn').onclick = toggleCam;
   $('#flipBtn').onclick = flipCam;
-  $('#movieVol').addEventListener('input', () => { paintRange($('#movieVol')); if (S.adapter && S.adapter.ready) S.adapter.setVolume(movieVolume()); });
+  $('#movieVol').addEventListener('input', () => { paintRange($('#movieVol')); $('#movieVolPct').textContent = $('#movieVol').value; if (S.adapter && S.adapter.ready) S.adapter.setVolume(movieVolume()); });
   $('#chatVol').addEventListener('input', () => {
     paintRange($('#chatVol'));
+    $('#chatVolPct').textContent = $('#chatVol').value;
     for (const pe of S.peers.values()) if (pe.tile) pe.tile.querySelector('video').volume = chatVolume();
   });
 
@@ -1192,3 +1282,5 @@ function bindUI() {
 }
 
 bindUI();
+// Каждый запуск — интро; при первом запуске после него — краткая инструкция.
+showIntro(() => { if (store.get('guideSeen', '') !== '1') openGuide(); });

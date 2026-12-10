@@ -88,6 +88,26 @@ const I18N = {
     page_not_loaded: 'Страница ещё не загружена',
     page_sent: 'Страница отправлена всем',
     synced_all: 'Всем выставлено ваше время',
+    welcome: 'Добро пожаловать',
+    create_sub: 'Отправьте код близкому человеку',
+    create_link: 'Создать',
+    room_code_label: 'Код комнаты',
+    feat_yt_sub: 'Любое видео по ссылке',
+    feat_sites_sub: 'Плеер сайта синхронизируется',
+    feat_files_sub: '.mp4, .m3u8 или файл с телефона',
+    feat_call_sub: 'Видим и слышим друг друга',
+    room_title: 'Комната',
+    people_count: 'В комнате: {n}',
+    how_title: 'Как пользоваться',
+    skip: 'Пропустить', next: 'Далее', start: 'Начать',
+    g1_t: 'Создайте комнату',
+    g1_d: 'Нажмите «+» — комната создастся. Отправьте код близкому человеку кнопкой «Поделиться».',
+    g2_t: 'Войдите по коду',
+    g2_d: 'На втором телефоне впишите имя, введите код и нажмите «Войти». Разрешите доступ к камере и микрофону.',
+    g3_t: 'Вставьте ссылку',
+    g3_d: 'Вставьте ссылку на YouTube, сайт с фильмом или .mp4 и нажмите «Открыть» — фильм откроется у всех. Можно выбрать и файл с телефона.',
+    g4_t: 'Смотрите вместе',
+    g4_d: 'Пауза и перемотка срабатывают у всех одновременно. Внизу вы видите и слышите друг друга. В наушниках звук будет чище.',
   },
 
   en: {
@@ -176,6 +196,26 @@ const I18N = {
     page_not_loaded: 'The page hasn’t loaded yet',
     page_sent: 'Page sent to everyone',
     synced_all: 'Everyone is set to your time',
+    welcome: 'Welcome',
+    create_sub: 'Send the code to your loved one',
+    create_link: 'Create',
+    room_code_label: 'Room code',
+    feat_yt_sub: 'Any video by link',
+    feat_sites_sub: 'The site’s player stays in sync',
+    feat_files_sub: '.mp4, .m3u8 or a file from your phone',
+    feat_call_sub: 'See and hear each other',
+    room_title: 'Room',
+    people_count: '{n} in the room',
+    how_title: 'How to use',
+    skip: 'Skip', next: 'Next', start: 'Start',
+    g1_t: 'Create a room',
+    g1_d: 'Tap “+” to create a room. Send the code to your loved one with the Share button.',
+    g2_t: 'Join with the code',
+    g2_d: 'On the second phone, type your name, enter the code and tap “Join”. Allow camera and microphone access.',
+    g3_t: 'Paste a link',
+    g3_d: 'Paste a YouTube, movie website or .mp4 link and tap “Open” — the movie opens for everyone. You can also pick a file from your phone.',
+    g4_t: 'Watch together',
+    g4_d: 'Pause and seeking work for everyone at once. Below, you see and hear each other. Headphones make the sound cleaner.',
   },
 
   uz: {
@@ -264,17 +304,36 @@ const I18N = {
     page_not_loaded: 'Sahifa hali yuklanmadi',
     page_sent: 'Sahifa hammaga yuborildi',
     synced_all: 'Hammaga sizning vaqtingiz qoʻyildi',
+    welcome: 'Xush kelibsiz',
+    create_sub: 'Kodni yaqiningizga yuboring',
+    create_link: 'Yaratish',
+    room_code_label: 'Xona kodi',
+    feat_yt_sub: 'Havola orqali istalgan video',
+    feat_sites_sub: 'Sayt pleeri sinxron ishlaydi',
+    feat_files_sub: '.mp4, .m3u8 yoki telefondagi fayl',
+    feat_call_sub: 'Bir-biringizni koʻrib, eshitasiz',
+    room_title: 'Xona',
+    people_count: '{n} kishi xonada',
+    how_title: 'Qanday foydalanish',
+    skip: 'Oʻtkazib yuborish', next: 'Keyingi', start: 'Boshlash',
+    g1_t: 'Xona yarating',
+    g1_d: '«+» tugmasini bosing — xona yaratiladi. «Ulashish» tugmasi bilan kodni yaqiningizga yuboring.',
+    g2_t: 'Kod bilan kiring',
+    g2_d: 'Ikkinchi telefonda ismingizni yozing, kodni kiriting va «Kirish»ni bosing. Kamera va mikrofonga ruxsat bering.',
+    g3_t: 'Havolani qoʻying',
+    g3_d: 'YouTube, film sayti yoki .mp4 havolasini qoʻyib, «Ochish»ni bosing — film hammada ochiladi. Telefondagi faylni ham tanlash mumkin.',
+    g4_t: 'Birga tomosha qiling',
+    g4_d: 'Pauza va oldinga-orqaga oʻtkazish hammada bir vaqtda ishlaydi. Pastda bir-biringizni koʻrib, gaplashasiz. Quloqchinda ovoz tozaroq boʻladi.',
   },
 };
 
-const LANGS = ['ru', 'en', 'uz'];
+const LANGS = ['uz', 'en', 'ru'];
 let LANG = (function () {
   try {
     const saved = localStorage.getItem('lang');
     if (saved && LANGS.includes(saved)) return saved;
   } catch (e) { /* ignore */ }
-  const nav = String(navigator.language || '').slice(0, 2).toLowerCase();
-  return LANGS.includes(nav) ? nav : 'ru';
+  return 'uz'; // по умолчанию — узбекский; RU / EN можно выбрать на главном экране
 })();
 
 /** Перевод по ключу; {name} в тексте заменяется значением из vars. */

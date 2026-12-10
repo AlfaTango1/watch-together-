@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="uz">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Смотрим вместе</title>
+<title>Birga koʻramiz</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -41,71 +41,130 @@
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></symbol>
   <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 4 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.3 0 5.7 3.1 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 16.8v.2"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.8"/><path d="M10.8 12.3L19 4.5M16 7.5l2.5 2.5M14 9.5l1.8 1.8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></symbol>
 </svg>
+
+<!-- ============ Интро ============ -->
+<div id="intro" class="hidden" aria-hidden="true">
+  <div id="hearts" class="hearts"></div>
+  <div class="intro-center">
+    <svg class="big-heart" viewBox="0 0 24 24">
+      <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1e3"/><stop offset=".45" stop-color="#ff6c9f"/><stop offset="1" stop-color="#b65cff"/></linearGradient></defs>
+      <path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 4 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.3 0 5.7 3.1 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" fill="url(#hg)"/>
+    </svg>
+    <div class="intro-text">
+      <span class="l1">Bu ilova faqat</span>
+      <span class="name">Gulbashakar</span>
+      <span class="l3">uchun</span>
+    </div>
+    <div class="intro-line"><i></i><svg class="ic"><use href="#i-heart"/></svg><i></i></div>
+  </div>
+  <div class="intro-foot">Developed by <b>Avazbek Tursunov</b></div>
+</div>
+
+<!-- ============ Краткая инструкция ============ -->
+<div id="guide" class="hidden">
+  <div class="guide-top">
+    <span class="nav-title" data-i18n="how_title"></span>
+    <button id="guideSkip" class="link" data-i18n="skip"></button>
+  </div>
+  <div id="guideSlides" class="guide-slides">
+    <div class="slide"><div class="slide-art a1"><svg class="ic"><use href="#i-plus"/></svg><span>1</span></div><h2 data-i18n="g1_t"></h2><p data-i18n="g1_d"></p></div>
+    <div class="slide"><div class="slide-art a2"><svg class="ic"><use href="#i-key"/></svg><span>2</span></div><h2 data-i18n="g2_t"></h2><p data-i18n="g2_d"></p></div>
+    <div class="slide"><div class="slide-art a3"><svg class="ic"><use href="#i-link"/></svg><span>3</span></div><h2 data-i18n="g3_t"></h2><p data-i18n="g3_d"></p></div>
+    <div class="slide"><div class="slide-art a4"><svg class="ic"><use href="#i-heart"/></svg><span>4</span></div><h2 data-i18n="g4_t"></h2><p data-i18n="g4_d"></p></div>
+  </div>
+  <div id="guideDots" class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+  <button id="guideNext" class="btn grad big" data-i18n="next"></button>
+</div>
 
 <!-- ============ Главный экран ============ -->
 <section id="home" class="screen">
-  <div class="aurora" aria-hidden="true"></div>
-
-  <header class="home-top">
-    <div class="lang-switch" role="group">
-      <button data-lang="ru">RU</button><button data-lang="en">EN</button><button data-lang="uz">UZ</button>
-    </div>
-  </header>
-
-  <div class="brand">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 64 64">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f6d"/><stop offset="1" stop-color="#9b5cff"/></linearGradient></defs>
-        <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#lg)"/>
-        <path d="M26 21.5v17c0 1.2 1.3 1.9 2.3 1.3l13.4-8.5c.9-.6.9-2 0-2.6l-13.4-8.5c-1-.6-2.3.1-2.3 1.3z" fill="#fff"/>
-        <circle cx="24" cy="49" r="3.6" fill="#fff" opacity=".9"/><circle cx="34" cy="49" r="3.6" fill="#fff" opacity=".7"/><circle cx="44" cy="49" r="3.6" fill="#fff" opacity=".5"/>
-      </svg>
-    </div>
-    <h1 data-i18n="app_name">Смотрим вместе</h1>
-    <p data-i18n="tagline"></p>
+  <div class="topnav">
+    <button id="helpBtn" class="nav-ic" data-i18n-title="how_title"><svg class="ic"><use href="#i-help"/></svg></button>
+    <span class="nav-title" data-i18n="app_name"></span>
+    <button id="settingsBtn" class="nav-ic" data-i18n-title="settings_title"><svg class="ic"><use href="#i-gear"/></svg></button>
   </div>
 
-  <div class="features">
-    <span class="feat"><svg class="ic"><use href="#i-screen"/></svg><span data-i18n="feat_yt"></span></span>
-    <span class="feat"><svg class="ic"><use href="#i-globe"/></svg><span data-i18n="feat_sites"></span></span>
-    <span class="feat"><svg class="ic"><use href="#i-film"/></svg><span data-i18n="feat_files"></span></span>
-    <span class="feat"><svg class="ic"><use href="#i-cam"/></svg><span data-i18n="feat_call"></span></span>
+  <div class="hero">
+    <div class="hero-card">
+      <div class="hero-bg" aria-hidden="true">
+        <svg class="waves" viewBox="0 0 400 160" preserveAspectRatio="none">
+          <path d="M0 95 C 70 60, 120 130, 200 100 S 330 55, 400 90 L400 160 L0 160Z" fill="rgba(255,255,255,.10)"/>
+          <path d="M0 120 C 90 95, 150 150, 240 122 S 350 100, 400 118 L400 160 L0 160Z" fill="rgba(255,255,255,.10)"/>
+          <path d="M0 140 C 80 128, 170 160, 260 142 S 360 130, 400 140 L400 160 L0 160Z" fill="rgba(80,40,160,.18)"/>
+        </svg>
+        <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i><i class="spark s5"></i>
+      </div>
+      <div class="hero-label" data-i18n="welcome"></div>
+      <div class="hero-title"><svg class="ic"><use href="#i-heart"/></svg><span data-i18n="app_name"></span></div>
+      <div class="hero-sub"><span class="up">↑</span><span data-i18n="tagline"></span></div>
+      <button id="createBtn" class="fab" data-i18n-title="create_room"><svg class="ic"><use href="#i-plus"/></svg></button>
+    </div>
+  </div>
+  <div class="dots"><i class="on"></i><i></i></div>
+
+  <div class="lang-tabs" role="group">
+    <button data-lang="uz">Oʻzbekcha</button><button data-lang="en">English</button><button data-lang="ru">Русский</button>
   </div>
 
-  <div class="panel glass">
-    <label class="field">
-      <span class="label" data-i18n="your_name"></span>
-      <span class="name-row">
-        <span id="nameAvatar" class="avatar">?</span>
-        <input id="nameInput" maxlength="24" data-i18n-ph="name_ph" autocomplete="off">
-      </span>
-    </label>
+  <div class="sec-row">
+    <div>
+      <div class="sec-title" data-i18n="create_room"></div>
+      <div class="sec-sub" data-i18n="create_sub"></div>
+    </div>
+    <button id="createBtn2" class="link"><span data-i18n="create_link"></span> <svg class="ic"><use href="#i-plus"/></svg></button>
+  </div>
 
-    <button id="createBtn" class="btn primary big"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="create_room"></span></button>
+  <label class="row-card">
+    <span class="badge b-purple"><svg class="ic"><use href="#i-user"/></svg></span>
+    <span class="row-main">
+      <span class="row-label" data-i18n="your_name"></span>
+      <input id="nameInput" maxlength="24" data-i18n-ph="name_ph" autocomplete="off">
+    </span>
+    <span id="nameAvatar" class="avatar">?</span>
+  </label>
 
-    <div class="or"><span data-i18n="or_join"></span></div>
-
-    <div class="join-row">
+  <div class="row-card">
+    <span class="badge b-pink"><svg class="ic"><use href="#i-key"/></svg></span>
+    <span class="row-main">
+      <span class="row-label" data-i18n="room_code_label"></span>
       <input id="codeInput" maxlength="6" data-i18n-ph="code_ph" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      <button id="joinBtn" class="btn soft" data-i18n="join"></button>
-    </div>
+    </span>
+    <button id="joinBtn" class="btn grad pill" data-i18n="join"></button>
+  </div>
+  <div id="homeStatus" class="status"></div>
 
-    <div id="homeStatus" class="status"></div>
+  <div class="sec-row small-gap">
+    <div class="sec-title sm" data-i18n="what_title"></div>
+  </div>
+  <div class="row-card feat">
+    <span class="badge b-red"><svg class="ic"><use href="#i-screen"/></svg></span>
+    <span class="row-main"><b data-i18n="feat_yt"></b><span class="row-sub" data-i18n="feat_yt_sub"></span></span>
+    <span class="spark-box up"><svg viewBox="0 0 64 30"><path d="M0 24 L8 20 L14 22 L22 14 L28 17 L36 9 L44 12 L52 5 L64 8"/></svg><em>✓</em></span>
+  </div>
+  <div class="row-card feat">
+    <span class="badge b-cyan"><svg class="ic"><use href="#i-globe"/></svg></span>
+    <span class="row-main"><b data-i18n="feat_sites"></b><span class="row-sub" data-i18n="feat_sites_sub"></span></span>
+    <span class="spark-box pink"><svg viewBox="0 0 64 30"><path d="M0 10 L8 14 L14 9 L22 16 L28 12 L36 19 L44 15 L52 21 L64 17"/></svg><em>✓</em></span>
+  </div>
+  <div class="row-card feat">
+    <span class="badge b-orange"><svg class="ic"><use href="#i-film"/></svg></span>
+    <span class="row-main"><b data-i18n="feat_files"></b><span class="row-sub" data-i18n="feat_files_sub"></span></span>
+    <span class="spark-box up"><svg viewBox="0 0 64 30"><path d="M0 22 L8 18 L14 20 L22 12 L30 15 L36 8 L44 11 L52 6 L64 4"/></svg><em>✓</em></span>
+  </div>
+  <div class="row-card feat">
+    <span class="badge b-green"><svg class="ic"><use href="#i-cam"/></svg></span>
+    <span class="row-main"><b data-i18n="feat_call"></b><span class="row-sub" data-i18n="feat_call_sub"></span></span>
+    <span class="spark-box up"><svg viewBox="0 0 64 30"><path d="M0 20 L10 16 L16 19 L24 10 L32 13 L40 7 L48 10 L56 4 L64 6"/></svg><em>✓</em></span>
   </div>
 
-  <details class="card fold">
-    <summary><svg class="ic"><use href="#i-info"/></svg><span data-i18n="what_title"></span><svg class="ic chev"><use href="#i-chevron"/></svg></summary>
-    <ul class="what">
-      <li><svg class="ic"><use href="#i-screen"/></svg><span data-i18n-html="what_yt"></span></li>
-      <li><svg class="ic"><use href="#i-link"/></svg><span data-i18n-html="what_file"></span></li>
-      <li><svg class="ic"><use href="#i-globe"/></svg><span data-i18n-html="what_site"></span></li>
-      <li><svg class="ic"><use href="#i-folder"/></svg><span data-i18n-html="what_local"></span></li>
-    </ul>
-    <p class="tip"><svg class="ic"><use href="#i-headphones"/></svg><span data-i18n="tip_headphones"></span></p>
-  </details>
+  <button id="howLink" class="link center"><svg class="ic"><use href="#i-help"/></svg><span data-i18n="how_title"></span></button>
 
-  <details class="card fold">
+  <details id="settings" class="card fold">
     <summary><svg class="ic"><use href="#i-gear"/></svg><span data-i18n="settings_title"></span><svg class="ic chev"><use href="#i-chevron"/></svg></summary>
     <p class="muted small" data-i18n="turn_hint"></p>
     <label class="field"><span class="label" data-i18n="turn_url"></span>
@@ -122,8 +181,10 @@
         <option value="high" data-i18n="q_high"></option>
       </select>
     </label>
+    <p class="tip"><svg class="ic"><use href="#i-headphones"/></svg><span data-i18n="tip_headphones"></span></p>
     <button id="saveSettings" class="btn soft full" data-i18n="save"></button>
   </details>
+  <div class="made-by">Developed by Avazbek Tursunov <svg class="ic"><use href="#i-heart"/></svg></div>
 </section>
 
 <!-- ============ Комната ============ -->
@@ -141,26 +202,36 @@
   </div>
 
   <div id="side">
-    <div id="topbar">
-      <button id="codeChip" class="code-pill" data-i18n-title="share_code">
-        <span class="code-label" data-i18n="code"></span><b id="codeText">-----</b><svg class="ic"><use href="#i-share"/></svg>
-      </button>
-      <span id="people" class="pill"><svg class="ic"><use href="#i-users"/></svg><span id="peopleN">1</span></span>
-      <span id="net" class="pill warn hidden"></span>
-      <span class="grow"></span>
-      <button id="theaterBtn" class="icon" data-i18n-title="theater"><svg class="ic"><use href="#i-expand"/></svg></button>
-      <button id="leaveBtn" class="icon danger" data-i18n-title="leave"><svg class="ic"><use href="#i-leave"/></svg></button>
+    <div class="room-card">
+      <div class="hero-bg" aria-hidden="true">
+        <svg class="waves" viewBox="0 0 400 160" preserveAspectRatio="none">
+          <path d="M0 95 C 70 60, 120 130, 200 100 S 330 55, 400 90 L400 160 L0 160Z" fill="rgba(255,255,255,.10)"/>
+          <path d="M0 125 C 90 100, 150 150, 240 125 S 350 105, 400 120 L400 160 L0 160Z" fill="rgba(80,40,160,.16)"/>
+        </svg>
+        <i class="spark s1"></i><i class="spark s3"></i><i class="spark s5"></i>
+      </div>
+      <div class="rc-top">
+        <button id="theaterBtn" class="nav-ic light" data-i18n-title="theater"><svg class="ic"><use href="#i-expand"/></svg></button>
+        <span class="nav-title light" data-i18n="room_title"></span>
+        <button id="leaveBtn" class="nav-ic light" data-i18n-title="leave"><svg class="ic"><use href="#i-leave"/></svg></button>
+      </div>
+      <div class="rc-code"><span class="rc-label" data-i18n="code"></span><b id="codeText">-----</b></div>
+      <div class="rc-sub"><span class="live"></span><span id="peopleText"></span><span id="peopleN" class="hidden">1</span><span id="net" class="warn hidden"></span></div>
+      <button id="codeChip" class="fab" data-i18n-title="share_code"><svg class="ic"><use href="#i-share"/></svg></button>
     </div>
 
     <div class="card now">
-      <div class="card-head"><svg class="ic"><use href="#i-film"/></svg><span class="grow" data-i18n="now_watching"></span><button id="syncBtn" class="btn soft small sync" data-i18n-title="sync_all_title"><svg class="ic"><use href="#i-sync"/></svg><span data-i18n="sync_all"></span></button></div>
+      <div class="card-top">
+        <span class="card-label" data-i18n="now_watching"></span>
+        <button id="syncBtn" class="link" data-i18n-title="sync_all_title"><svg class="ic"><use href="#i-sync"/></svg><span data-i18n="sync_all"></span></button>
+      </div>
       <div id="urlBar" class="url-field">
         <svg class="ic lead"><use href="#i-link"/></svg>
         <input id="urlInput" type="url" inputmode="url" data-i18n-ph="url_ph" autocomplete="off" spellcheck="false">
         <button id="pasteBtn" class="mini" data-i18n-title="paste"><svg class="ic"><use href="#i-paste"/></svg></button>
         <button id="fileBtn" class="mini" data-i18n-title="file_phone"><svg class="ic"><use href="#i-folder"/></svg></button>
       </div>
-      <button id="loadBtn" class="btn primary full"><svg class="ic"><use href="#i-play"/></svg><span data-i18n="open"></span></button>
+      <button id="loadBtn" class="btn grad full"><svg class="ic"><use href="#i-play"/></svg><span data-i18n="open"></span></button>
 
       <div id="siteBar" class="site-bar hidden">
         <button id="siteBack" class="icon sm" data-i18n-title="back"><svg class="ic"><use href="#i-left"/></svg></button>
@@ -169,11 +240,8 @@
         <button id="sharePage" class="btn soft small"><svg class="ic"><use href="#i-share"/></svg><span data-i18n="share_page"></span></button>
       </div>
 
-      <div class="seek">
-        <span id="timeCur" class="time">0:00</span>
-        <input id="seekBar" type="range" min="0" max="1000" value="0" step="1">
-        <span id="timeDur" class="time">0:00</span>
-      </div>
+      <div class="bigtime"><span id="timeCur">0:00</span><span class="of">/ <span id="timeDur">0:00</span></span></div>
+      <input id="seekBar" class="seekbar" type="range" min="0" max="1000" value="0" step="1">
 
       <div id="ctrlBar" class="controls">
         <button id="back10" class="icon" data-i18n-title="back10"><svg class="ic"><use href="#i-back10"/></svg></button>
@@ -182,7 +250,7 @@
       </div>
     </div>
 
-    <div class="section-head"><svg class="ic"><use href="#i-users"/></svg><span data-i18n="participants"></span></div>
+    <div class="sec-row tight"><div class="sec-title sm" data-i18n="participants"></div></div>
     <div id="tiles"></div>
 
     <div id="callBar" class="call-bar">
@@ -191,13 +259,22 @@
       <button id="flipBtn" class="round" data-i18n-title="flip"><svg class="ic"><use href="#i-flip"/></svg></button>
     </div>
 
-    <div class="card sound">
-      <label class="vol"><span class="vol-label"><svg class="ic"><use href="#i-film"/></svg><span data-i18n="vol_movie"></span></span><input id="movieVol" type="range" min="0" max="100" value="100"></label>
-      <label class="vol"><span class="vol-label"><svg class="ic"><use href="#i-volume"/></svg><span data-i18n="vol_voices"></span></span><input id="chatVol" type="range" min="0" max="100" value="100"></label>
+    <div class="card stats">
+      <label class="stat">
+        <span class="stat-num"><span id="movieVolPct">100</span><small>%</small></span>
+        <span class="stat-label" data-i18n="vol_movie"></span>
+        <input id="movieVol" class="vol green" type="range" min="0" max="100" value="100">
+      </label>
+      <span class="stat-div"></span>
+      <label class="stat">
+        <span class="stat-num"><span id="chatVolPct">100</span><small>%</small></span>
+        <span class="stat-label" data-i18n="vol_voices"></span>
+        <input id="chatVol" class="vol pink" type="range" min="0" max="100" value="100">
+      </label>
     </div>
 
     <div id="chat" class="card">
-      <div class="card-head"><svg class="ic"><use href="#i-chat"/></svg><span data-i18n="chat"></span></div>
+      <div class="card-top"><span class="card-label" data-i18n="chat"></span></div>
       <div id="chatLog"><div id="chatEmpty" class="empty" data-i18n="chat_empty"></div></div>
       <div class="chat-input">
         <input id="chatInput" data-i18n-ph="chat_ph" autocomplete="off" maxlength="300">
